@@ -1,0 +1,75 @@
+name: Update vault content
+
+on:
+  schedule:
+    - cron: "0 11 * * MON" # Run every Monday at 11 AM UTC
+  workflow_dispatch:
+
+jobs:
+  update_vault_content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone scarykarrey/skarrey-garden
+        uses: actions/checkout@v4.2.2
+        with:
+          repository: "scarykarrey/skarrey-garden"
+          ref: main
+          token: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
+          path: skarrey-garden
+
+      - name: Clone this repo
+        uses: actions/checkout@v4.2.2
+        with:
+          ref: v4
+          token: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
+          path: garden-quartz
+
+      - name: Delete everything in content/ except index.md
+        run: |
+          cd garden-quartz
+          mv content/index.md .
+          rm -rf content
+          mkdir content
+          mv index.md content
+
+      - name: Copy over media and files
+        run: |
+          cd skarrey-garden
+          echo "----- Copying over public-only attachments"
+          cp -vr <PUBLIC_ATTACHMENTS_FOLDER> ../garden-quartz/content
+          echo -e "\n----- Copying over Markdown files"
+          cp -vr <YOUR_NOTES_FOLDER>/. ../garden-quartz/content
+          cd ../garden-quartz/content
+          mv <PUBLIC_ATTACHMENTS_FOLDER> _files
+        # ^ Include this last line if you want to rename your public folder
+
+      - name: Print out current state of filesystem
+        run: |
+          echo "----- Folder: garden-quartz/"
+          cd garden-quartz
+          ls | cat
+          echo -e "\n----- Folder: garden-quartz/content/"
+          ls content | cat
+          echo -e "\n----- Folder: garden-quartz/content/_files"
+          ls content/_files | cat
+        # ^ NOTE: this uses the renamed folder name from above
+
+      - name: Install Bun just to run literally two commands
+        uses: oven-sh/setup-bun@v2.0.1
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: |
+          cd garden-quartz
+          bun i
+
+      - name: Setup Git config (user and email), necessary for commits
+        run: |
+          git config --global user.name "scarykarrey"
+          git config --global user.email "karrey.shannon@gmail.com"
+
+      - name: Sync Quartz repo
+        run: |
+          cd garden-quartz
+          bun quartz sync
