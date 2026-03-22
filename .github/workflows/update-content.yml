@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Clone scarykarrey/skarrey-garden
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v6
         with:
           repository: "scarykarrey/skarrey-garden"
           ref: main
@@ -18,7 +18,7 @@ jobs:
           path: skarrey-garden
 
       - name: Clone this repo
-        uses: actions/checkout@v4.2.2
+        uses: actions/checkout@v6
         with:
           ref: v4
           token: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
@@ -55,7 +55,7 @@ jobs:
         # ^ NOTE: this uses the renamed folder name from above
 
       - name: Install Bun just to run literally two commands
-        uses: oven-sh/setup-bun@v2.0.1
+        uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: latest
 
